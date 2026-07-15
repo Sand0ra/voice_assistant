@@ -1,6 +1,6 @@
 from dataclasses import dataclass, fields
 
-from src.domain.codes import SPCodes
+from domain.codes import SPCodes
 
 
 @dataclass

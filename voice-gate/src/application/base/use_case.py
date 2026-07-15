@@ -1,6 +1,6 @@
 from typing import Protocol, TypeVar
 
-from src.application.base.dto import DTO
+from application.base.dto import DTO
 
 InputDTO = TypeVar("InputDTO", bound=DTO, contravariant=True)
 OutputDTO = TypeVar("OutputDTO", bound=DTO, covariant=True)

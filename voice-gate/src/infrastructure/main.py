@@ -28,10 +28,17 @@ async def main() -> None:
     run_task = asyncio.create_task(use_case.execute())
     stop_task = asyncio.create_task(stop_event.wait())
 
-    await asyncio.wait({run_task, stop_task}, return_when=asyncio.FIRST_COMPLETED)
+    done, pending = await asyncio.wait(
+        {run_task, stop_task}, return_when=asyncio.FIRST_COMPLETED
+    )
 
-    run_task.cancel()
+    for task in pending:
+        task.cancel()
+
     await container.shutdown()
+
+    if run_task in done:
+        run_task.result()
 
 
 if __name__ == "__main__":

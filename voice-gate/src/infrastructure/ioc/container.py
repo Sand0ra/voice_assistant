@@ -11,7 +11,8 @@ from infrastructure.wake_word.openwakeword_detector import OpenWakeWordDetector
 @dataclass
 class Settings:
     orchestrator_address: str = "localhost:50051"
-    wake_word_model_path: str = "models/hey_assistant.onnx"
+    # wake_word_model_path: str = "infrastructure/wake_word/models/hey_assistant.onnx"
+    wake_word_model_path: str = "hey_jarvis_v0.1"
     sample_rate: int = 16000
     channels: int = 1
 

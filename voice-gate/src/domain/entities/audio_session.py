@@ -1,7 +1,10 @@
 from dataclasses import dataclass, field
 from datetime import datetime
 from uuid import UUID, uuid4
+
 from domain.enums import AudioSessionStatus
+from domain.exceptions import InvalidSessionTransition
+
 
 @dataclass
 class AudioSession:

@@ -7,7 +7,9 @@ from domain.value_objects.audio_chunk import AudioChunk
 class SileroVAD(IVoiceActivityDetector):
     def __init__(self, threshold: float = 0.5) -> None:
         self._model, _ = torch.hub.load(
-            repo_or_dir="snakers4/silero-vad", model="silero_vad"
+            repo_or_dir="snakers4/silero-vad",
+            model="silero_vad",
+            trust_repo=True,
         )
         self._threshold = threshold
 
