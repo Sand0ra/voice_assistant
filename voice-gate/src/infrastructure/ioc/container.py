@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 import grpc
+
 from application.use_cases.run_voice import RunVoiceSessionLoopUseCase
 from infrastructure.audio.sounddevice_capture import SoundDeviceCapture
 from infrastructure.clients.orchestrator import GrpcOrchestratorClient
@@ -24,16 +25,12 @@ class Container:
 
     def _orchestrator_channel(self) -> grpc.aio.Channel:
         if self._channel is None:
-            self._channel = grpc.aio.insecure_channel(
-                self._settings.orchestrator_address
-            )
+            self._channel = grpc.aio.insecure_channel(self._settings.orchestrator_address)
         return self._channel
 
     def build_voice_session_loop(self) -> RunVoiceSessionLoopUseCase:
         return RunVoiceSessionLoopUseCase(
-            capture=SoundDeviceCapture(
-                self._settings.sample_rate, self._settings.channels
-            ),
+            capture=SoundDeviceCapture(self._settings.sample_rate, self._settings.channels),
             detector=OpenWakeWordDetector(self._settings.wake_word_model_path),
             vad=SileroVAD(),
             orchestrator=GrpcOrchestratorClient(self._orchestrator_channel()),

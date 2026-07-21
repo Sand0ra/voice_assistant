@@ -2,14 +2,13 @@ import asyncio
 from collections.abc import AsyncIterator
 
 import sounddevice as sd
+
 from domain.interfaces.audio_capture import IAudioCapture
 from domain.value_objects.audio_chunk import AudioChunk
 
 
 class SoundDeviceCapture(IAudioCapture):
-    def __init__(
-        self, sample_rate: int = 16000, channels: int = 1, block_size: int = 512
-    ) -> None:
+    def __init__(self, sample_rate: int = 16000, channels: int = 1, block_size: int = 512) -> None:
         self._sample_rate = sample_rate
         self._channels = channels
         self._block_size = block_size

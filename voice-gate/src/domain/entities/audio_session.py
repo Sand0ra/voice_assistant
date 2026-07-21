@@ -7,7 +7,7 @@ from domain.exceptions import InvalidSessionTransition
 
 
 @dataclass
-class AudioSession:
+class AudioCaptureSession:
     id: UUID = field(default_factory=uuid4)
     status: AudioSessionStatus = AudioSessionStatus.IDLE
     started_at: datetime | None = None

@@ -2,6 +2,7 @@
 """Client and server classes corresponding to protobuf-defined services."""
 
 import grpc
+
 import infrastructure.grpc.protobufs.orchestrator_pb2 as orchestrator__pb2
 
 

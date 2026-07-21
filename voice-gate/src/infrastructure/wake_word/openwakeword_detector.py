@@ -1,10 +1,11 @@
 from datetime import datetime
 
 import numpy as np
+from openwakeword.model import Model
+
 from domain.interfaces.wake_word_detector import IWakeWordDetector
 from domain.value_objects.audio_chunk import AudioChunk
 from domain.value_objects.wake_word_detection import WakeWordDetection
-from openwakeword.model import Model
 
 
 class OpenWakeWordDetector(IWakeWordDetector):

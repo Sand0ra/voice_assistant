@@ -1,5 +1,6 @@
 import numpy as np
 import torch
+
 from domain.interfaces.voice_activity_detector import IVoiceActivityDetector
 from domain.value_objects.audio_chunk import AudioChunk
 

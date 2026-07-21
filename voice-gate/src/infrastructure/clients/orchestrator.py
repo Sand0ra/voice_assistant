@@ -2,7 +2,8 @@ import asyncio
 from collections.abc import AsyncIterator
 
 import grpc
-from domain.entities.audio_session import AudioSession
+
+from domain.entities.audio_session import AudioCaptureSession
 from domain.interfaces.clients.orchestrator import IOrchestratorClient
 from domain.value_objects.audio_chunk import AudioChunk
 from domain.value_objects.wake_word_detection import WakeWordDetection
@@ -17,9 +18,7 @@ class GrpcOrchestratorClient(IOrchestratorClient):
         self._queues: dict[str, asyncio.Queue] = {}
         self._stream_tasks: dict[str, asyncio.Task] = {}
 
-    async def notify_wake_word(
-        self, session: AudioSession, detection: WakeWordDetection
-    ) -> None:
+    async def notify_wake_word(self, session: AudioCaptureSession, detection: WakeWordDetection) -> None:
         await self._stub.NotifyWakeWord(
             orchestrator_pb2.WakeWordEvent(  # type: ignore
                 session_id=str(session.id),
@@ -28,13 +27,13 @@ class GrpcOrchestratorClient(IOrchestratorClient):
             )
         )
 
-    async def send_audio_chunk(self, session: AudioSession, chunk: AudioChunk) -> None:
+    async def send_audio_chunk(self, session: AudioCaptureSession, chunk: AudioChunk) -> None:
         session_id = str(session.id)
         if session_id not in self._queues:
             self._start_stream(session_id)
         await self._queues[session_id].put(chunk)
 
-    async def close_session(self, session: AudioSession) -> None:
+    async def close_session(self, session: AudioCaptureSession) -> None:
         session_id = str(session.id)
         queue = self._queues.pop(session_id, None)
         if queue is None:

@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from application.base.use_case import RunnableUseCase
-from domain.entities.audio_session import AudioSession
+from domain.entities.audio_session import AudioCaptureSession
 from domain.interfaces.audio_capture import IAudioCapture
 from domain.interfaces.clients.orchestrator import IOrchestratorClient
 from domain.interfaces.voice_activity_detector import IVoiceActivityDetector
@@ -18,7 +18,7 @@ class RunVoiceSessionLoopUseCase(RunnableUseCase):
     orchestrator: IOrchestratorClient
 
     async def execute(self) -> None:
-        session: AudioSession | None = None
+        session: AudioCaptureSession | None = None
         silence_run = 0
 
         async for chunk in self.capture.stream():
@@ -27,7 +27,7 @@ class RunVoiceSessionLoopUseCase(RunnableUseCase):
                 if detection is None:
                     continue
 
-                session = AudioSession()
+                session = AudioCaptureSession()
                 session.trigger()
                 await self.orchestrator.notify_wake_word(session, detection)
                 session.start_streaming()
