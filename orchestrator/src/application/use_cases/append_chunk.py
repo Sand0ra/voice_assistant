@@ -1,14 +1,15 @@
 from dataclasses import dataclass
 
-from application.base.use_case import UseCase
-from domain.interfaces.repositories.session import ISessionRepository
+from domain.interfaces.clients.stt import ISTTClient
+from domain.value_objects.audio_chunk import AudioChunk
+from domain.value_objects.external_session_ref import ExternalSessionRef
 
 
 @dataclass
-class AppendChunkUseCase(UseCase):
-    session_repo: ISessionRepository
+class AppendAudioChunkUseCase:
+    stt: ISTTClient
 
-    async def execute(self, session_id: str, chunk_data: bytes) -> None:
-        session = await self.session_repo.get(session_id)
-        if session:
-            session.add_chunk(chunk_data)
+    async def execute(
+        self, external_ref: ExternalSessionRef, chunk: AudioChunk
+    ) -> None:
+        await self.stt.send_audio_chunk(external_session_id=external_ref.ref_id, chunk=chunk)

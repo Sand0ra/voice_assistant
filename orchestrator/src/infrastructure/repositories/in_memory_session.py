@@ -1,26 +1,22 @@
 import asyncio
 
-from domain.entities.audio_session import AudioSession
-from domain.interfaces.repositories.session import ISessionRepository
+from domain.entities.dialog_session import DialogSession
+from domain.interfaces.repositories.dialog_session import IDialogSessionRepository
+from domain.value_objects.external_session_ref import ExternalSessionRef
 
 
-class InMemorySessionRepository(ISessionRepository):
+class InMemoryDialogSessionRepository(IDialogSessionRepository):
     def __init__(self) -> None:
-        self._sessions: dict[str, AudioSession] = {}
+        self._sessions: dict[str, DialogSession] = {}
         self._lock = asyncio.Lock()
 
-    async def set(self, session: AudioSession) -> None:
+    async def save(self, session: DialogSession) -> None:
         async with self._lock:
-            self._sessions[session.id] = session
+            if session.external_ref:
+                self._sessions[session.external_ref.ref_id] = session
 
-    async def get(self, session_id: str) -> AudioSession | None:
+    async def get_by_external_ref(
+        self, session_red: ExternalSessionRef
+    ) -> DialogSession | None:
         async with self._lock:
-            return self._sessions.get(session_id)
-
-    async def pop(self, session_id: str) -> AudioSession | None:
-        async with self._lock:
-            return self._sessions.pop(session_id, None)
-
-    async def delete(self, session_id: str) -> None:
-        async with self._lock:
-            self._sessions.pop(session_id, None)
+            return self._sessions.get(session_red.ref_id)

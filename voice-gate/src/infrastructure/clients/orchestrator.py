@@ -7,7 +7,7 @@ from domain.entities.audio_session import AudioCaptureSession
 from domain.interfaces.clients.orchestrator import IOrchestratorClient
 from domain.value_objects.audio_chunk import AudioChunk
 from domain.value_objects.wake_word_detection import WakeWordDetection
-from infrastructure.grpc.protobufs import orchestrator_pb2, orchestrator_pb2_grpc
+from infrastructure.clients.contracts import orchestrator_pb2, orchestrator_pb2_grpc
 
 _SENTINEL = object()
 
@@ -18,9 +18,11 @@ class GrpcOrchestratorClient(IOrchestratorClient):
         self._queues: dict[str, asyncio.Queue] = {}
         self._stream_tasks: dict[str, asyncio.Task] = {}
 
-    async def notify_wake_word(self, session: AudioCaptureSession, detection: WakeWordDetection) -> None:
+    async def notify_wake_word(
+        self, session: AudioCaptureSession, detection: WakeWordDetection
+    ) -> None:
         await self._stub.NotifyWakeWord(
-            orchestrator_pb2.WakeWordEvent(  # type: ignore
+            orchestrator_pb2.WakeWordEvent(
                 session_id=str(session.id),
                 keyword=detection.keyword,
                 confidence=detection.confidence,
@@ -46,14 +48,12 @@ class GrpcOrchestratorClient(IOrchestratorClient):
         queue: asyncio.Queue = asyncio.Queue()
         self._queues[session_id] = queue
 
-        async def request_iterator() -> AsyncIterator[
-            orchestrator_pb2.AudioChunkMessage  # type: ignore
-        ]:
+        async def request_iterator() -> AsyncIterator[orchestrator_pb2.AudioChunkMessage]:
             while True:
                 item = await queue.get()
                 if item is _SENTINEL:
                     return
-                yield orchestrator_pb2.AudioChunkMessage(  # type: ignore
+                yield orchestrator_pb2.AudioChunkMessage(
                     session_id=session_id,
                     data=item.data,
                     sample_rate=item.sample_rate,

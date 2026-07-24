@@ -1,7 +1,5 @@
 from dataclasses import dataclass, fields
 
-from domain.codes import SPCodes
-
 
 @dataclass
 class DTO:
@@ -12,9 +10,3 @@ class DTO:
             key: value for key, value in kwargs.items() if key in fields_name
         }
         return cls(**filtered_data)
-
-
-@dataclass(kw_only=True)
-class BaseOutput(DTO):
-    code: SPCodes
-    message: str

@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class AudioSessionStatus(str, Enum):
+class AudioSessionStatus(StrEnum):
     IDLE = "idle"  # сервис слушает в фоне, ждёт wake word
     TRIGGERED = "triggered"  # wake word сработал
     STREAMING = "streaming"  # стримим команду пользователя дальше в STT

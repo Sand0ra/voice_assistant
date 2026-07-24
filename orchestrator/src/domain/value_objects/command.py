@@ -10,6 +10,9 @@ class Command:
     confidence: float
     raw_transcript: str
 
-    def __post_init__(self) -> None:
-        if not 0.0 <= self.confidence <= 1.0:
-            raise ValueError("confidence must be between 0 and 1")
+
+@dataclass(frozen=True)
+class CommandResult:
+    success: bool
+    message: str
+    data: dict[str, str]

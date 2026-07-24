@@ -1,21 +1,21 @@
 from dataclasses import dataclass
 
-from application.base.use_case import UseCase
-from application.use_cases.resolve_command import ResolveCommandUseCase
 from domain.interfaces.clients.stt import ISTTClient
-from domain.interfaces.repositories.session import ISessionRepository
+from domain.interfaces.repositories.dialog_session import IDialogSessionRepository
+from domain.value_objects.external_session_ref import ExternalSessionRef
+from domain.value_objects.transcription_result import TranscriptionResult
 
 
 @dataclass
-class CloseDialogUseCase(UseCase):
-    session_repo: ISessionRepository
+class CloseDialogSessionUseCase:
+    repo: IDialogSessionRepository
     stt_client: ISTTClient
-    resolve_command_uc: ResolveCommandUseCase
 
-    async def execute(self, session_id: str) -> None:
-        session = await self.session_repo.get(session_id)
-        if not session:
-            return
+    async def execute(self, external_ref: ExternalSessionRef) -> TranscriptionResult:
+        session = await self.repo.get_by_external_ref(ref=external_ref)
 
-        text = await self.stt_client.transcribe(session.get_full_audio())
-        await self.resolve_command_uc.execute(text=text)
+        session.mark_audio_finished()
+        transcribe = await self.stt_client.close_and_transcribe(external_session_id=external_ref.ref_id)
+        session.mark_transcribed(text=transcribe.text)
+        await self.repo.save(session=session)
+        return transcribe
