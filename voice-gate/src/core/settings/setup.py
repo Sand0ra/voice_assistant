@@ -4,8 +4,6 @@ import typed_settings as ts
 
 from core.settings.audio import AudioConfig
 from core.settings.orchestrator import OrchestratorConfig
-from core.settings.audio import AudioConfig
-from core.settings.orchestrator import OrchestratorConfig
 
 
 @dataclass

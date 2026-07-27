@@ -17,18 +17,27 @@ class CloseAndTranscribeUseCase:
 
     async def execute(self, external_ref: ExternalSessionRef) -> TranscriptionResult:
         session = await self.repo.get_by_external_ref(ref=external_ref)
+        if not session:
+            return TranscriptionResult(text="", language="ru", confidence=0.0)
+
         session.close()
 
-        raw_audio = await self.buffer.pop_all(session_id=session.id)
+        final_chunk = await self.engine.finalize_session(session_id=session.id)
+        if final_chunk.text:
+            await self.buffer.append(session_id=session.id, result=final_chunk)
 
+        raw_audio = await self.buffer.pop_all(session_id=session.id)
         await self.repo.save(session)
 
-        # Костыль лютый 
-        # Варианты в буффере хранить не TranscriptionResult а какой нибудь партишион обьект хранящий часть предложения
-        text = ""
-        language = raw_audio[0].language
-        confidence = raw_audio[0].confidence
+        if not raw_audio:
+            return TranscriptionResult(text="", language="ru", confidence=0.0)
 
-        for i in raw_audio:
-            text += i.text
-        return TranscriptionResult(text=text, language=language, confidence=confidence)
+        full_text = " ".join(item.text for item in raw_audio if item.text).strip()
+
+        avg_confidence = sum(item.confidence for item in raw_audio) / len(raw_audio)
+
+        return TranscriptionResult(
+            text=full_text,
+            language=raw_audio[0].language,
+            confidence=avg_confidence,
+        )

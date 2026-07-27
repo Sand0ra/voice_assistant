@@ -41,7 +41,7 @@ class SkillsStub:
                 _registered_method=True)
 
 
-class SkillsServicer:
+class SkillsServiceServicer:
     """Missing associated documentation comment in .proto file."""
 
     def ExecuteCommand(self, request, context):
@@ -51,7 +51,7 @@ class SkillsServicer:
         raise NotImplementedError('Method not implemented!')
 
 
-def add_SkillsServicer_to_server(servicer, server):
+def add_SkillsServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
             'ExecuteCommand': grpc.unary_unary_rpc_method_handler(
                     servicer.ExecuteCommand,

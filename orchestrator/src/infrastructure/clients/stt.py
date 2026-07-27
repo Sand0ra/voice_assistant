@@ -9,8 +9,8 @@ from infrastructure.clients.contracts import stt_pb2, stt_pb2_grpc
 
 
 class GrpcSTTClient(ISTTClient):
-    def __init__(self, channel: grpc.aio.Channel):
-        self._stub = stt_pb2_grpc.STTServiceStub(channel)
+    def __init__(self, _stub: stt_pb2_grpc.STTServiceStub):
+        self._stub = _stub
         self._active_streams: Dict[str, grpc.aio.ClientStreamingCall] = {}
 
     async def send_audio_chunk(self, session_id: str, chunk: AudioChunk) -> None:
