@@ -1,0 +1,61 @@
+[project]
+name = "voice-gate"
+version = "0.1.0"
+description = "Voice input gate: wake word detection and audio streaming to orchestrator"
+authors = [
+    { name = "Amin" }
+]
+readme = "README.md"
+requires-python = ">=3.12"
+
+dependencies = [
+    "grpcio>=1.63",
+    "numpy>=1.26",
+    "onnxruntime>=1.18.0",
+    "openwakeword>=0.6.0",
+    "protobuf>=5.27",
+    "torch>=2.3",
+    "torchaudio>=2.3",
+    "typed_settings>=25.3.0",
+    "sounddevice>=0.5.5",
+]
+
+[dependency-groups]
+dev = [
+    "grpcio-tools>=1.63",
+    "mypy>=1.10",
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.4",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+override-dependencies = [
+    "tflite-runtime; python_version < '0.0'"
+]
+
+[tool.hatch.build.targets.wheel]
+sources = ["src"]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+explicit_package_bases = true
+disallow_untyped_defs = true
+warn_unused_ignores = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["src"]
